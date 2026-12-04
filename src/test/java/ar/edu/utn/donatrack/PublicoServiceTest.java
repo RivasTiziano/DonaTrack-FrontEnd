@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.client.HttpClientErrorException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -87,6 +88,16 @@ class PublicoServiceTest {
         assertEquals(List.of(), servicio.donacionesDestacadas());
         assertEquals(List.of(), servicio.entregasEnMapa());
         assertNull(servicio.detalleEntrega("9"));
+    }
+
+    @Test void limiteExcedidoNoSeDisfrazaDeListaVacia() {
+        // Rate limiting (E6, req. 4): el 429 llega al controller para mostrar error/429, no una landing vacía
+        status = 429;
+        cuerpo = "{\"status\":429,\"reintentarEnSegundos\":12}";
+        var servicio = servicio();
+        assertThrows(HttpClientErrorException.TooManyRequests.class, servicio::donacionesDestacadas);
+        assertThrows(HttpClientErrorException.TooManyRequests.class, servicio::entregasEnMapa);
+        assertThrows(HttpClientErrorException.TooManyRequests.class, () -> servicio.detalleEntrega("9"));
     }
 
     @Test void idInvalidoNoLlegaAlServidor() {

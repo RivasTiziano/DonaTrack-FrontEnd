@@ -41,8 +41,11 @@ justamente los anónimos, que el backend limita por IP. En cada llamada a los se
 
 - **Login y registro:** el formulario muestra "Hiciste demasiados intentos seguidos. Esperá N segundos y
   volvé a intentar." (`ApiErrorMessages`).
-- **Cualquier otra página:** `LimiteSolicitudesExceptionHandler` muestra `templates/error/429.html` y le
-  devuelve al navegador el mismo 429 con `Retry-After`.
+- **Paneles:** la mayoría atrapa los errores de la API y muestra ese mismo mensaje en el banner de error.
+- **Landing (destacadas y mapa) y cualquier página sin manejo propio:** `LimiteSolicitudesExceptionHandler`
+  muestra `templates/error/429.html` y le devuelve al navegador el mismo 429 con `Retry-After`.
+  `PublicoService` trata cualquier otro error como lista vacía, pero el 429 lo deja pasar. Si no, la
+  landing se vería sin donaciones en vez de avisar cuánto esperar.
 - Los segundos salen del header `Retry-After`; si no viene, del campo `reintentarEnSegundos` del body. Si no
   hay ninguno, se usa un minuto.
 
@@ -62,5 +65,16 @@ funciona igual, pero los visitantes anónimos vuelven a compartir el cupo de la 
 - `RateLimitIpDelNavegadorTest`: un servidor HTTP local comprueba los headers enviados (clave e IP, última IP
   de `X-Forwarded-For` detrás del proxy, sin clave, sin request, IP inválida).
 - `RateLimitClientesAnonimosTest`: login, logout, registro, landing y mapa también mandan la IP del navegador.
-- `RateLimitMvcTest`: el login bloqueado muestra cuánto esperar y una página sin manejo propio responde 429
-  con `Retry-After` y la vista `error/429`.
+- `RateLimitMvcTest`: el login bloqueado muestra cuánto esperar. La landing, con un donaciones-service
+  local que responde 429, devuelve 429 con `Retry-After` y la vista `error/429` (camino real, sin mocks
+  del servicio público).
+- `PublicoServiceTest`: el 429 no se convierte en lista vacía.
+
+## Cómo mostrarlo en la demo
+
+- **Pantalla 429:** recargar la landing unas 30 veces en un minuto desde la misma red. Cada carga hace 2
+  llamadas a `/publico/` y el límite es 60 por minuto por IP. Por ejemplo, desde PowerShell:
+  `1..40 | ForEach-Object { curl.exe -s -o NUL -w "%{http_code} " https://15-229-30-7.sslip.io/ }`.
+  Después se abre la landing en el navegador: aparece `error/429` con la espera.
+- **Bloqueo de cuenta:** 5 contraseñas incorrectas para el mismo email y, en el 6.º intento, la correcta.
+  El login la rechaza igual con "Esperá N segundos" (política `login-email`). Otra cuenta entra sin problema.
