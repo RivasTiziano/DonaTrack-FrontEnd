@@ -491,7 +491,17 @@ html.drawer-open:has(.dashboard-mobile-drawer.open),body.drawer-open:has(.dashbo
 :is(.donor-shell, .beneficiary-shell) .donor-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; padding: 0 0 24px; margin-bottom: 24px; border-bottom: 1px solid var(--color-border); }
 :is(.donor-shell, .beneficiary-shell) .donor-metrics span { display: block; color: var(--color-muted); font-size: 13px; margin-bottom: 6px; }
 :is(.donor-shell, .beneficiary-shell) .donor-metrics strong { font-size: 26px; font-weight: 750; }
+:is(.donor-shell, .beneficiary-shell) .donor-metrics.donor-metrics-impacto { grid-template-columns: repeat(4,minmax(0,1fr)); }
 :is(.donor-shell, .beneficiary-shell) .donor-section + .donor-section { margin-top: 28px; }
+/* Panel de impacto (Flujo 8): gráfico de barras de donaciones por mes, sin librerías */
+.donor-historico .donor-historico-nota { color: var(--color-muted); font-size: 13px; margin: -4px 0 16px; }
+.donor-chart { display: flex; align-items: flex-end; gap: 10px; min-height: 200px; padding: 8px 0 4px; overflow-x: auto; }
+.donor-chart-col { flex: 1 1 0; min-width: 36px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.donor-chart-value { font-size: 13px; font-weight: 700; color: var(--color-ink); }
+.donor-chart-track { width: 100%; max-width: 44px; height: 150px; display: flex; align-items: flex-end; background: var(--color-border); border-radius: 6px; overflow: hidden; }
+.donor-chart-bar { width: 100%; background: var(--color-primary, #2563eb); border-radius: 6px 6px 0 0; min-height: 0; transition: height .3s ease; }
+.donor-chart-label { font-size: 12px; color: var(--color-ink); text-transform: capitalize; }
+.donor-chart-year { font-size: 11px; color: var(--color-muted); margin-top: -4px; }
 :is(.donor-shell, .beneficiary-shell) .donor-recent-row { display: flex; align-items: center; gap: 16px; padding: 14px 10px; border-bottom: 1px solid var(--color-border); border-radius: 0; }
 :is(.donor-shell, .beneficiary-shell) .donor-recent-row > div { flex: 1; min-width: 0; }
 :is(.donor-shell, .beneficiary-shell) .donor-recent-row h3, :is(.donor-shell, .beneficiary-shell) .donor-recent-row p { margin: 0 0 4px; }
@@ -533,9 +543,10 @@ html.drawer-open:has(.dashboard-mobile-drawer.open),body.drawer-open:has(.dashbo
   :is(.donor-shell, .beneficiary-shell) .dashboard-main-content { padding-right: 16px; }
   :is(.donor-shell, .beneficiary-shell) .entity-card { grid-template-columns: 1fr; gap: 10px!important; }
   :is(.donor-shell, .beneficiary-shell) .donor-recent-row { flex-wrap: wrap; }
+  :is(.donor-shell, .beneficiary-shell) .donor-metrics.donor-metrics-impacto { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 560px) {
-  :is(.donor-shell, .beneficiary-shell) .donor-metrics { grid-template-columns: 1fr; gap: 16px; }
+  :is(.donor-shell, .beneficiary-shell) .donor-metrics, :is(.donor-shell, .beneficiary-shell) .donor-metrics.donor-metrics-impacto { grid-template-columns: 1fr; gap: 16px; }
   :is(.donor-shell, .beneficiary-shell) .donor-metrics > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   :is(.donor-shell, .beneficiary-shell) .dt-cards-grid-4 { flex-wrap: wrap; }
   :is(.donor-shell, .beneficiary-shell) .donation-card-box { grid-template-columns: 1fr; }

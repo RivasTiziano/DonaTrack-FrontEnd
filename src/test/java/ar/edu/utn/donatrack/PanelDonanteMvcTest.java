@@ -411,6 +411,37 @@ class PanelDonanteMvcTest {
         assertTrue(!body.contains("Bronce") && !body.contains("Platino"), "No deben quedar las categorías viejas");
     }
 
+    // ---------- Panel de impacto (Flujo 8) ----------
+
+    @Test void panelDeImpactoMuestraOrganizacionesAsistidasYGraficoHistorico() throws Exception {
+        when(donaciones.humano(7L)).thenReturn(ana());
+        when(incentivos.metricas(7L)).thenReturn(new IncentivosDtos.Metricas(5, 40, 3, "Sostenedor", List.of(
+                new IncentivosDtos.MetricaMensual("2026-09", 2, 20, 1),
+                new IncentivosDtos.MetricaMensual("2026-11", 3, 20, 2))));
+
+        String body = mvc.perform(get("/donante/dashboard").session(TestSesiones.donante(7L)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Organizaciones asistidas")))
+                .andExpect(content().string(containsString("Historial de donaciones")))
+                .andExpect(model().attribute("donorMetrics", hasEntry("organizacionesAyudadas", 3)))
+                .andReturn().getResponse().getContentAsString();
+
+        // Septiembre, octubre (sin donaciones, en cero) y noviembre: el mes más alto ocupa toda la altura
+        assertEquals(3, body.split("class=\"donor-chart-col\"", -1).length - 1, "Una barra por mes, sin ocultar huecos");
+        assertTrue(body.contains("height:100%") && body.contains("height:67%") && body.contains("height:0%"));
+        assertTrue(body.contains("nov 2026: 3 donaciones, 2 organizaciones asistidas"));
+    }
+
+    @Test void panelDeImpactoSinHistorialMuestraMensajeEnVezDelGrafico() throws Exception {
+        when(donaciones.humano(7L)).thenReturn(ana());
+        when(incentivos.metricas(7L)).thenReturn(new IncentivosDtos.Metricas(0, 0, 0, "Colaborador", List.of()));
+
+        mvc.perform(get("/donante/dashboard").session(TestSesiones.donante(7L)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Todavía no hay donaciones para mostrar en el gráfico.")))
+                .andExpect(content().string(not(containsString("class=\"donor-chart\""))));
+    }
+
     @Test void caidaDelBackendDegradaSinRomperLaPagina() throws Exception {
         when(incentivos.metricas(7L)).thenThrow(new ResourceAccessException("offline"));
         when(donaciones.humano(7L)).thenThrow(new ResourceAccessException("offline"));

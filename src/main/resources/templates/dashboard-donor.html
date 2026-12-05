@@ -3,11 +3,27 @@
 <head><title>DonaTrack - Panel Donante</title></head>
 <body><main th:fragment="main" class="donor-overview">
     <h1>Resumen</h1>
-    <div class="donor-metrics">
+    <div class="donor-metrics donor-metrics-impacto">
         <div><span>Donaciones</span><strong th:text="${donorMetrics?.totalDonacionesHistoricas ?: 0}"></strong></div>
-        <div><span>Categoría actual</span><strong th:text="${user?.category ?: 'Sin categoría asignada'}"></strong></div>
+        <div><span>Organizaciones asistidas</span><strong th:text="${donorMetrics?.organizacionesAyudadas ?: 0}"></strong></div>
         <div><span>Impacto acumulado</span><strong th:text="${donorMetrics?.impactoAcumulado ?: 0}"></strong></div>
+        <div><span>Categoría actual</span><strong th:text="${user?.category ?: 'Sin categoría asignada'}"></strong></div>
     </div>
+    <section class="donor-section donor-historico">
+        <h2>Historial de donaciones</h2>
+        <p class="donor-historico-nota">Donaciones realizadas por mes (últimos 12 meses con actividad).</p>
+        <p th:if="${#lists.isEmpty(donorMetrics?.historicoMensual) and apiError == null}">Todavía no hay donaciones para mostrar en el gráfico.</p>
+        <div class="donor-chart" th:unless="${#lists.isEmpty(donorMetrics?.historicoMensual)}" role="img"
+             th:attr="aria-label=${'Gráfico de donaciones por mes: ' + #strings.listJoin(donorMetrics.historicoMensual.![etiqueta + ' ' + donaciones], ', ')}">
+            <div class="donor-chart-col" th:each="mes : ${donorMetrics.historicoMensual}"
+                 th:title="${mes.etiqueta + ': ' + mes.donaciones + (mes.donaciones == 1 ? ' donación' : ' donaciones') + ', ' + mes.entidades + (mes.entidades == 1 ? ' organización asistida' : ' organizaciones asistidas')}">
+                <span class="donor-chart-value" th:text="${mes.donaciones}">0</span>
+                <div class="donor-chart-track"><div class="donor-chart-bar" th:style="'height:' + ${mes.porcentaje} + '%'"></div></div>
+                <span class="donor-chart-label" th:text="${mes.mes}">mes</span>
+                <span class="donor-chart-year" th:text="${mes.anio}">2026</span>
+            </div>
+        </div>
+    </section>
     <section class="donor-section">
         <h2>Donaciones recientes</h2>
         <p th:if="${userDonations.isEmpty() and apiError == null}">Todavía no registraste donaciones.</p>

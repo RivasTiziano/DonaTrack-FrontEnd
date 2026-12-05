@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.core.ParameterizedTypeReference;
@@ -40,16 +41,23 @@ public class PublicoService {
  public EntregaPublicaDto detalleEntrega(String id) {
    if(!id.matches("[1-9][0-9]*"))return null;
    try { return client.get().uri(url+"/publico/entregas/"+id).retrieve().body(EntregaPublicaDto.class); }
+   catch(HttpClientErrorException.TooManyRequests e) { throw e; }
    catch(RestClientException e) { return null; }
  }
  /** Mapa: todas las entregadas cuya entidad tiene coordenadas. Sin límite de fecha. */
  public List<EntregaMapaDto> entregasEnMapa() {
    return leerLista(url+"/publico/entregas/mapa", new ParameterizedTypeReference<List<EntregaMapaDto>>(){});
  }
- /** Si la API no responde, la lista queda vacía y la página muestra su estado vacío. */
+ /**
+  * Si la API no responde, la lista queda vacía y la página muestra su estado vacío.
+  * El 429 del rate limiting no se oculta: LimiteSolicitudesExceptionHandler muestra error/429 con la espera,
+  * en vez de una landing que parece no tener donaciones.
+  */
  private <T> List<T> leerLista(String uri, ParameterizedTypeReference<List<T>> tipo, Object... variables) {
    try { var result=client.get().uri(uri, variables).retrieve().body(tipo);
      return result == null ? List.of() : result;
+   } catch(HttpClientErrorException.TooManyRequests e) {
+     throw e;
    } catch(RestClientException e) { org.slf4j.LoggerFactory.getLogger(getClass()).warn("Public deliveries unavailable: {}",e.getMessage()); return List.of(); }
  }
 }

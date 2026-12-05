@@ -1,0 +1,19 @@
+# Override para despliegue en AWS EC2 t3.medium detrás de Caddy (HTTPS).
+# Se combina sobre:
+#   docker compose -f docker-compose.yml -f docker-compose.observabilidad.yml -f docker-compose.monitoreo.yml -f docker-compose.aws.yml up -d
+
+services:
+  donatrack-frontend:
+    ports: !override []
+    environment:
+      JDK_JAVA_OPTIONS: ${AWS_FRONTEND_JAVA_OPTIONS:--Xms32m -Xmx192m -XX:MaxMetaspaceSize=144m -XX:ReservedCodeCacheSize=48m -Xss256k -XX:+TieredCompilation -XX:TieredStopAtLevel=1}
+      RATELIMIT_TRUST_FORWARDED_FOR: "true"
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      # Cliente liviano desacoplado: el front consume los servicios a través del API Gateway (bonus 6 de la E6),
+      # no por la dirección de cada uno. El gateway los ubica en Eureka (lb://) y les saca el prefijo /api/<servicio>.
+      DONACIONES_API_URL: http://api-gateway:8085/api/donaciones
+      LOGISTICA_API_URL: http://api-gateway:8085/api/logistica
+      INCENTIVOS_API_URL: http://api-gateway:8085/api/incentivos
+      NOTIFICACIONES_API_URL: http://api-gateway:8085/api/notificaciones
+      AUTENTICACION_API_URL: http://api-gateway:8085/api/autenticacion
+    mem_limit: 400m
