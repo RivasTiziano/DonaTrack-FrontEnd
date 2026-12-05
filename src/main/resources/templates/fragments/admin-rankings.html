@@ -9,12 +9,12 @@
                         </strong>
                         <h2 th:text="${item.nombre}">
                         </h2>
-                        <p th:text="${item.misiones} + ' misiones'">
+                        <p th:text="${item.misiones == 1 ? '1 misión' : item.misiones + ' misiones'}">
                         </p>
                     </article>
                 </div>
                 <p th:if="${ranking.isEmpty() and apiError == null}">No hay posiciones disponibles.</p>
-                <div class="api-table">
+                <div class="api-table" th:if="${ranking != null and (ranking.size() > 3 or (!ranking.isEmpty() and ranking.?[misiones > 0].isEmpty()))}">
                     <table class="data-table">
                         <thead>
                             <tr>

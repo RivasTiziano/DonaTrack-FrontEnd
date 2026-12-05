@@ -210,7 +210,7 @@
         <summary th:text="${r.periodo != null ? #temporals.format(r.periodo, 'MM/yyyy') : 'Período no disponible'}">
         </summary>
         <p th:if="${r.posiciones == null or r.posiciones.isEmpty()}">No hubo donantes con misiones completadas en este período.</p>
-        <ul>
+        <ul class="ranking-historial-lista" th:if="${r.posiciones != null and !r.posiciones.isEmpty()}">
             <li th:each="p : ${r.posiciones}" th:text="'Posición ' + ${p.posicion} + ' — ' + ${p.nombre} + ' — Misiones: ' + ${p.misiones}">
             </li>
         </ul>
