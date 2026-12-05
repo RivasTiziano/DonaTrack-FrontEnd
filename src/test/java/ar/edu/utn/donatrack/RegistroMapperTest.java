@@ -115,4 +115,18 @@ class RegistroMapperTest {
         assertEquals("ana@example.com", cuenta.email());
         assertFalse(cuenta.toString().contains(PASS));
     }
+
+    @Test void entidadPreservaLatitudYLongitudCuandoSeInforman() throws Exception {
+        RegistroForm f = humano();
+        f.setRazonSocial("Comedor Sol"); f.setTipoEntidad("ONG"); f.setRubro("Comedor");
+        f.setLatitud(-34.6235f);
+        f.setLongitud(-58.4070f);
+        Representante r = new Representante();
+        r.setNombre("Ana García"); r.setTelefono("+5491198765432");
+        f.setRepresentantes(new ArrayList<>(List.of(r)));
+
+        JsonNode dir = aJson(mapper.entidad(f)).get("perfil").get("direccion");
+        assertEquals(-34.6235f, dir.get("latitud").floatValue(), 0.0001f);
+        assertEquals(-58.4070f, dir.get("longitud").floatValue(), 0.0001f);
+    }
 }

@@ -54,7 +54,7 @@ public class RegistroMapper {
     }
 
     private static DonanteRequests.Direccion direccion(RegistroForm f) {
-        return new DonanteRequests.Direccion(t(f.getCalle()), t(f.getCiudad()), t(f.getProvincia()), t(f.getNumero()), null, null);
+        return new DonanteRequests.Direccion(t(f.getCalle()), t(f.getCiudad()), t(f.getProvincia()), t(f.getNumero()), f.getLatitud(), f.getLongitud());
     }
 
     private static List<MedioDeContactoDto> contactos(RegistroForm f) {

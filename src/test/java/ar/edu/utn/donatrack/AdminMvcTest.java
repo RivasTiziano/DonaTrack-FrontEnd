@@ -150,7 +150,7 @@ class AdminMvcTest {
     @Test void ranksByActualApiMetricNotInventedKilograms() throws Exception {
         when(incentivos.ranking()).thenReturn(List.of(new ApiDtos.Ranking(101L, 8)));
         mvc.perform(get("/admin/dashboard/rankings").session(TestSesiones.admin()))
-                .andExpect(content().string(containsString("Misiones resueltas")))
+                .andExpect(content().string(containsString("8 misiones")))
                 .andExpect(content().string(containsString("Nombre no disponible")));
     }
 

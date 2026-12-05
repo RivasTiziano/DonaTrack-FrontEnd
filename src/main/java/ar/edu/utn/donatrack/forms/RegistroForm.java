@@ -18,6 +18,8 @@ public class RegistroForm {
     private String numero;
     private String ciudad;
     private String provincia;
+    private Float latitud;
+    private Float longitud;
     private String email;
     private String telefono;
     private String whatsapp;
@@ -87,6 +89,10 @@ public class RegistroForm {
     public void setCiudad(String ciudad) { this.ciudad = ciudad; }
     public String getProvincia() { return provincia; }
     public void setProvincia(String provincia) { this.provincia = provincia; }
+    public Float getLatitud() { return latitud; }
+    public void setLatitud(Float latitud) { this.latitud = latitud; }
+    public Float getLongitud() { return longitud; }
+    public void setLongitud(Float longitud) { this.longitud = longitud; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
     public String getTelefono() { return telefono; }
