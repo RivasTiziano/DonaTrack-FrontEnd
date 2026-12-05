@@ -62,6 +62,17 @@ public class RegistroValidator {
         requerido(f.getNumero(), "numero", "Ingresá el número.", errors);
         requerido(f.getCiudad(), "ciudad", "Ingresá la ciudad.", errors);
         requerido(f.getProvincia(), "provincia", "Ingresá la provincia.", errors);
+        coordenadasOpcionales(f.getLatitud(), f.getLongitud(), errors);
+    }
+
+    private void coordenadasOpcionales(Float latitud, Float longitud, Errors errors) {
+        if (latitud == null && longitud == null) return;
+        if (latitud == null) errors.rejectValue("latitud", "required", "Ingresá también la latitud.");
+        else if (!Float.isFinite(latitud) || latitud < -90f || latitud > 90f)
+            errors.rejectValue("latitud", "range", "La latitud debe estar entre -90 y 90.");
+        if (longitud == null) errors.rejectValue("longitud", "required", "Ingresá también la longitud.");
+        else if (!Float.isFinite(longitud) || longitud < -180f || longitud > 180f)
+            errors.rejectValue("longitud", "range", "La longitud debe estar entre -180 y 180.");
     }
 
     // El email de la cuenta es el contacto EMAIL. El predeterminado tiene que ser uno de los contactos cargados.

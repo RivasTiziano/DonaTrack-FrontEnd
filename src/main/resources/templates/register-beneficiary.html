@@ -69,7 +69,18 @@
                             <input class="form-control" type="text" id="provincia" th:field="*{provincia}" placeholder="Ej. Buenos Aires" required />
                             <p class="form-error" th:if="${#fields.hasErrors('provincia')}" th:errors="*{provincia}"></p>
                         </div>
+                        <div class="form-group">
+                            <label class="form-label" for="latitud">Latitud <span class="form-hint">(opcional)</span></label>
+                            <input class="form-control" type="number" step="any" min="-90" max="90" id="latitud" th:field="*{latitud}" placeholder="Ej. -34.6037" />
+                            <p class="form-error" th:if="${#fields.hasErrors('latitud')}" th:errors="*{latitud}"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="longitud">Longitud <span class="form-hint">(opcional)</span></label>
+                            <input class="form-control" type="number" step="any" min="-180" max="180" id="longitud" th:field="*{longitud}" placeholder="Ej. -58.3816" />
+                            <p class="form-error" th:if="${#fields.hasErrors('longitud')}" th:errors="*{longitud}"></p>
+                        </div>
                     </div>
+                    <span class="form-hint">Si dejás latitud y longitud vacías, se usarán coordenadas de referencia de la ciudad para coordinar entregas.</span>
                 </fieldset>
 
                 <div class="form-group">

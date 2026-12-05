@@ -102,13 +102,13 @@
                 <form method="post" th:action="@{/entidad/dashboard/necesidades}">
                     <div class="dt-modal-body">
                         <div class="form-group">
-                            <label class="form-label">Descripción de la necesidad <span class="required">*</span></label>
+                            <label class="form-label">Descripción de la necesidad</label>
                             <input type="text" name="descripcionNecesidad" class="form-control" placeholder="Ej. Fideos secos para el comedor" required />
                         </div>
 
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
                             <div class="form-group">
-                                <label class="form-label">Tipo de necesidad <span class="required">*</span></label>
+                                <label class="form-label">Tipo de necesidad</label>
                                 <select name="tipoNecesidad" class="form-control" required>
                                     <option value="RECURRENTE">Recurrente</option>
                                     <option value="EXTRAORDINARIA">Extraordinaria</option>
