@@ -7,6 +7,9 @@ import ar.edu.utn.donatrack.dto.IncentivosDtos;
 import ar.edu.utn.donatrack.dto.LogisticaDetalles;
 import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 import static ar.edu.utn.donatrack.mappers.PanelFormato.*;
 
@@ -35,11 +38,58 @@ public class PanelDonanteMapper {
 
     public Map<String, Object> metricas(IncentivosDtos.Metricas m) {
         if (m == null) return mapa("totalDonacionesHistoricas", null, "impactoAcumulado", null,
-                "organizacionesAyudadas", null, "desgloseMensual", List.of());
+                "organizacionesAyudadas", null, "desgloseMensual", List.of(), "historicoMensual", List.of());
+        List<IncentivosDtos.MetricaMensual> desglose = m.desgloseMensual() == null ? List.of() : m.desgloseMensual();
         return mapa("totalDonacionesHistoricas", m.totalDonacionesHistoricas(),
                 "impactoAcumulado", m.impactoAcumulado(),
                 "organizacionesAyudadas", m.totalOrganizacionesAyudadas(),
-                "desgloseMensual", m.desgloseMensual() == null ? List.of() : m.desgloseMensual());
+                "desgloseMensual", desglose,
+                "historicoMensual", historicoMensual(desglose));
+    }
+
+    /** Meses que muestra el gráfico histórico del panel de impacto. */
+    static final int MESES_HISTORICO = 12;
+    private static final DateTimeFormatter MES_CORTO = DateTimeFormatter.ofPattern("MMM", new Locale("es", "AR"));
+
+    /**
+     * Barras del gráfico histórico (Flujo 8): una por mes, en orden, de los últimos 12 meses con actividad. Los meses
+     * intermedios sin donaciones aparecen en cero para que el gráfico no oculte los huecos. La altura es relativa al mes
+     * con más donaciones. Los períodos que no tienen formato AAAA-MM se ignoran.
+     */
+    static List<Map<String, Object>> historicoMensual(List<IncentivosDtos.MetricaMensual> desglose) {
+        TreeMap<YearMonth, IncentivosDtos.MetricaMensual> porMes = new TreeMap<>();
+        for (var mes : desglose) {
+            if (mes == null || mes.periodo() == null) continue;
+            try { porMes.putIfAbsent(YearMonth.parse(mes.periodo().trim()), mes); }
+            catch (DateTimeParseException ignorado) { /* período inválido: no se grafica */ }
+        }
+        if (porMes.isEmpty()) return List.of();
+
+        YearMonth ultimo = porMes.lastKey();
+        YearMonth desde = ultimo.minusMonths(MESES_HISTORICO - 1L);
+        if (porMes.firstKey().isAfter(desde)) desde = porMes.firstKey();
+
+        int maximo = 0;
+        for (var mes = desde; !mes.isAfter(ultimo); mes = mes.plusMonths(1)) {
+            var datos = porMes.get(mes);
+            if (datos != null) maximo = Math.max(maximo, datos.totalDonaciones());
+        }
+
+        List<Map<String, Object>> barras = new ArrayList<>();
+        for (var mes = desde; !mes.isAfter(ultimo); mes = mes.plusMonths(1)) {
+            var datos = porMes.get(mes);
+            int donaciones = datos == null ? 0 : Math.max(0, datos.totalDonaciones());
+            int entidades = datos == null ? 0 : Math.max(0, datos.entidadesAyudadas());
+            String nombreMes = MES_CORTO.format(mes).replace(".", "");
+            barras.add(mapa("periodo", mes.toString(),
+                    "mes", nombreMes,
+                    "anio", mes.getYear(),
+                    "etiqueta", nombreMes + " " + mes.getYear(),
+                    "donaciones", donaciones,
+                    "entidades", entidades,
+                    "porcentaje", maximo == 0 ? 0 : Math.round(100f * donaciones / maximo)));
+        }
+        return barras;
     }
 
     // ---------- Donaciones ----------
