@@ -41,6 +41,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if(dialog) {
       if(button.dataset.necesidadId) dialog.querySelector('[name="necesidadId"]').value=button.dataset.necesidadId;
       if(button.dataset.donacionId) dialog.querySelector('[name="donacionId"]').value=button.dataset.donacionId;
+      if (dialog.id === 'asignar-cantidad') {
+        const suggestions = [...document.querySelectorAll('[data-dialog-open="asignar-cantidad"][data-necesidad-id]')];
+        const need = dialog.querySelector('[name="necesidadId"]');
+        if (dialog.dataset.sugerenciaId && need) {
+          const suggestedIds = new Set(suggestions.map(item => item.dataset.necesidadId));
+          for (const option of [...need.options]) {
+            if (option.value && !suggestedIds.has(option.value)) option.remove();
+          }
+          need.value = button.dataset.necesidadId || '';
+        }
+        dialog.querySelectorAll('select').forEach(select => select.dispatchEvent(new Event('change', {bubbles: true})));
+      }
       dialog.showModal();
     }
   }));

@@ -9,7 +9,7 @@
                         <form method="post" th:action="@{/admin/dashboard/asignar/sugerir}">
                             <label>Donación<select class="form-control" name="donacionId" required>
                                 <option value="">Seleccionar</option>
-                                <option th:each="d : ${donaciones}" th:value="${d.id}" th:text="${d.descripcionGeneral}">
+                                <option th:each="d : ${donaciones}" th:value="${d.id}" th:text="${d.descripcionGeneral}" th:selected="${sugerencia != null and d.id == sugerencia.donacionId}">
                                 </option>
                             </select>
                         </label>
@@ -78,7 +78,7 @@
                         </article>
                     </div>
                     <button type="button" class="btn btn-primary" data-dialog-open="asignar-cantidad">Asignar una cantidad</button>
-                    <dialog class="dialog" id="asignar-cantidad" aria-labelledby="asignar-titulo">
+                    <dialog class="dialog" id="asignar-cantidad" th:data-sugerencia-id="${sugerencia?.donacionId}" aria-labelledby="asignar-titulo">
                         <div class="dialog-header">
                             <h2 id="asignar-titulo">Asignar una cantidad</h2>
                             <button type="button" class="btn btn-outline" data-dialog-close>Cerrar</button>
@@ -86,7 +86,7 @@
                         <form method="post" th:action="@{/admin/dashboard/asignar}">
                             <label>Donación<select class="form-control" name="donacionId" required>
                                 <option value="">Seleccionar</option>
-                                <option th:each="d : ${donaciones}" th:value="${d.id}" th:text="${d.descripcionGeneral} + ' · disponible ' + ${d.bien.cantidadDisponible} + ' ' + ${d.bien.unidadMedida}">
+                                <option th:each="d : ${donaciones}" th:if="${sugerencia == null or d.id == sugerencia.donacionId}" th:value="${d.id}" th:selected="${sugerencia != null and d.id == sugerencia.donacionId}" th:text="${d.descripcionGeneral} + ' · disponible ' + ${d.bien.cantidadDisponible} + ' ' + ${d.bien.unidadMedida}">
                                 </option>
                             </select>
                         </label>
