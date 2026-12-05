@@ -94,7 +94,10 @@ document.addEventListener('DOMContentLoaded', () => {
     },300);
   }));
   const add=document.getElementById('btn-add-bien');
-  add?.addEventListener('click', () => document.getElementById('bienes-extra-container').appendChild(document.getElementById('template-bien-extra').content.cloneNode(true)));
+  add?.addEventListener('click', () => {
+    document.getElementById('bienes-extra-container').appendChild(document.getElementById('template-bien-extra').content.cloneNode(true));
+    window.initializeAnimatedSelects?.();
+  });
   document.querySelectorAll('.admin-map').forEach(container => {
     if(!window.L) return;
     const source=document.getElementById(container.dataset.markers);
