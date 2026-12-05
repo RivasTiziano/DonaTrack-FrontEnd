@@ -29,7 +29,7 @@
             <a th:classappend="${actual == 'asignaciones'} ? 'active'" th:href="@{/admin/dashboard/asignaciones}">Por entidad</a>
         </nav>
         <nav th:fragment="rankingTabs(actual)" class="tabs" aria-label="Rankings">
-            <a th:classappend="${actual == 'rankings'} ? 'active'" th:href="@{/admin/dashboard/rankings}">Mes actual</a>
+            <a th:classappend="${actual == 'rankings'} ? 'active'" th:href="@{/admin/dashboard/rankings}" title="Ranking del mes en curso" th:text="${mesActual != null ? mesActual : 'Mes actual'}">Mes actual</a>
             <a th:classappend="${actual == 'historialRanking'} ? 'active'" th:href="@{/admin/dashboard/incentivos/historial}">Historial</a>
         </nav>
     </body>

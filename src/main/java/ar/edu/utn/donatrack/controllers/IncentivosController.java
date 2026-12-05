@@ -11,6 +11,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.client.HttpClientErrorException;
 
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+
 @Controller
 public class IncentivosController {
     private final IncentivosService service;
@@ -21,9 +26,19 @@ public class IncentivosController {
         this.service = service; this.donaciones = donaciones; this.views = views; this.panelDonante = panelDonante;
     }
 
+    /** El ranking del mes se calcula sobre el mes en curso de Argentina (ej. "Diciembre 2026"). */
+    private static final ZoneId ZONA_ARGENTINA = ZoneId.of("America/Argentina/Buenos_Aires");
+    private static final DateTimeFormatter MES_ANIO = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-AR"));
+
+    public static String mesActual() {
+        String mes = YearMonth.now(ZONA_ARGENTINA).format(MES_ANIO);
+        return Character.toUpperCase(mes.charAt(0)) + mes.substring(1);
+    }
+
     @GetMapping("/admin/dashboard/rankings")
     public String rankings(Model model) {
         views.load(model, "ranking", () -> service.rankingConNombres(donaciones::nombresDonantes));
+        model.addAttribute("mesActual", mesActual());
         model.addAttribute("pageTitle", "Ranking de incentivos");
         model.addAttribute("section", "rankings");
         model.addAttribute("activeTab", "rankings");
@@ -107,6 +122,7 @@ public class IncentivosController {
     @GetMapping("/admin/dashboard/incentivos/historial")
     public String historial(Model model) {
         views.load(model, "historialRanking", () -> service.historialConNombres(donaciones::nombresDonantes));
+        model.addAttribute("mesActual", mesActual());
         return views.page(model, "Historial de rankings", "historialRanking");
     }
 

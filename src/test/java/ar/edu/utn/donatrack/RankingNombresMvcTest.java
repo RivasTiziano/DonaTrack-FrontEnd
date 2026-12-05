@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDate;
 import java.util.List;
 import static org.hamcrest.Matchers.*;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -60,6 +61,17 @@ class RankingNombresMvcTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("5 misiones")))
                 .andExpect(content().string(containsString("Misiones resueltas")));
+    }
+
+    @Test void pestaniaDelRankingMuestraElMesEnCurso() throws Exception {
+        String mes = ar.edu.utn.donatrack.controllers.IncentivosController.mesActual();
+        assertThat(mes).matches("[A-ZÁÉÍÓÚ][a-záéíóú]+ \\d{4}");
+        mvc.perform(get("/admin/dashboard/rankings").session(TestSesiones.admin()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(mes)));
+        mvc.perform(get("/admin/dashboard/incentivos/historial").session(TestSesiones.admin()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(mes)));
     }
 
     @Test void historialListaPosicionesConEstiloPropio() throws Exception {
