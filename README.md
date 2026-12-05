@@ -31,7 +31,7 @@ El inicio de sesión es **100% real** contra `autenticacion-service` (`JWT HS256
 
 | Rol | Email | Contraseña | Panel / Uso |
 | :--- | :--- | :--- | :--- |
-| **Persona Administradora** | `admin@donatrack.org` | *(ver `docs/CREDENCIALES.md` del backend)* | `/admin/dashboard` (CSV, depósito, matchmaking, rutas, rankings) |
+| **Persona Administradora** | `admin@donatrack.org` | `DonaTrackAdmin2026!` | `/admin/dashboard` (CSV, depósito, matchmaking, rutas, rankings) |
 | **Persona Donante (Demo)** | `donante.demo@donatrack.org` | `DonaTrackDemo2026!` | `/donante/dashboard` (donaciones, mapa GPS, incentivos, notifs) |
 | **Persona Donante (Líder)** | `donante.lider@donatrack.org` | `DonaTrackDemo2026!` | `/donante/dashboard` (métricas acumuladas e historial) |
 | **Entidad Beneficiaria 1** | `esperanza.demo@donatrack.org` | `DonaTrackDemo2026!` | `/entidad/dashboard` (necesidades, mapa GPS, confirmar con foto) |
